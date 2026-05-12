@@ -13,7 +13,10 @@ test_users = [
 def setup_function():
     """Перед каждым тестом восстанавливаем исходные данные"""
     users_db.clear()
-    users_db.extend(test_users)
+    users_db.extend([
+        {"id": 1, "name": "Alice", "email": "alice@mail.com"},
+        {"id": 2, "name": "Bob", "email": "bob@mail.com"},
+    ])
 
 def test_get_existed_user():
     """Получение существующего пользователя"""
@@ -46,5 +49,11 @@ def test_create_user_with_invalid_email():
 
 def test_delete_user():
     """Удаление пользователя"""
-    response = client.delete("/api/v1/user", params={"email": "test@mail.com"})
+    # Сначала создаём пользователя
+    client.post(
+        "/api/v1/user",
+        json={"name": "ToDelete", "email": "todelete@mail.com"}
+    )
+    # Потом удаляем
+    response = client.delete("/api/v1/user", params={"email": "todelete@mail.com"})
     assert response.status_code == 204
